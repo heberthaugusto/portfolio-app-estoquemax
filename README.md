@@ -1,6 +1,6 @@
 # 📦 EstoqueMax - Aplicativo de Controle de Inventário
 
-> Aplicativo mobile desenvolvido para realizar coleta e controle de estoque com leitura de código de barras pela câmera, suporte a múltiplas datas de validade por produto e exportação de arquivos para integração com sistemas de gestão (ERP/WMS).
+> Aplicativo para celular (PWA) que faz inventário e recebimento de mercadorias lendo o código de barras pela câmera. Registra várias datas de validade para o mesmo produto e exporta os arquivos prontos para o sistema de gestão (ERP/WMS).
 
 [![HTML](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![CSS](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
@@ -22,43 +22,45 @@
 
 ## 🎯 Sobre o Projeto
 
-O **EstoqueMax** nasceu de uma necessidade real identificada durante o processo de recebimento e controle de mercadorias: os aplicativos de inventário disponíveis não permitem registrar o **mesmo produto com múltiplas datas de validade distintas** em uma única coleta - ao lançar uma segunda validade, a anterior era substituída.
+O **EstoqueMax** nasceu de uma necessidade real do recebimento e do controle de mercadorias: os aplicativos de inventário disponíveis não permitiam registrar o **mesmo produto com várias datas de validade** em uma única coleta. Ao lançar uma segunda validade, a anterior era substituída.
 
 ### Casos de uso
 
-**Recebimento de mercadoria**: ao receber um lote, o operador escaneia cada produto com a câmera, informa a quantidade recebida e a data de validade estampada na embalagem. Se o mesmo produto chegar com lotes de datas diferentes (comum em produtos alimentícios e de higiene), cada validade é registrada separadamente. Ao final, o app exporta os arquivos prontos para importação no sistema de gestão.
+**Recebimento de mercadoria.** O operador escaneia cada produto com a câmera e informa a quantidade recebida e a validade da embalagem. Se o mesmo produto chega em lotes com datas diferentes (comum em alimentos e produtos de higiene), cada validade é registrada separadamente. Ao final, o app exporta os arquivos prontos para importação no sistema de gestão.
 
-**Controle de validades**: o arquivo `_validade.txt` alimenta diretamente planilhas ou sistemas de controle de vencimento, com uma linha por lote de validade, permitindo rastrear exatamente quais unidades vencem em cada data e planejar a rotatividade do estoque com precisão.
+**Controle de validades.** O arquivo `_validade.txt` traz uma linha por lote e alimenta planilhas ou sistemas de controle de vencimento. Com ele dá para saber quais unidades vencem em cada data e planejar o giro do estoque.
 
-**Inventário periódico**: o operador percorre as prateleiras escaneando os produtos. O app identifica automaticamente cada item pelo catálogo importado, registra a quantidade e gera dois arquivos ao final: um com detalhamento por validade e outro no formato de coletor para importação no ERP.
+**Inventário periódico.** O operador percorre as prateleiras escaneando os produtos. O app identifica cada item pelo catálogo importado, registra a quantidade e gera dois arquivos: um detalhado por validade e outro no formato de coletor, para importação no ERP.
 
 ---
 
 ## ✨ Funcionalidades Implementadas
 
+O número ao lado de alguns itens leva a uma nota, no fim da página, com o detalhe técnico.
+
 ### 📷 Coleta de Estoque
 - Leitura automática de código de barras pela câmera traseira (EAN-13, EAN-8, Code 128)
-- Identificação instantânea do produto pelo catálogo importado via IndexedDB
-- **Detecção inteligente de códigos fracionados** - produtos cujo código impresso segue o padrão `2[SKU]0000XX` são identificados automaticamente pelo fragmento de SKU, sem necessidade de inserção manual
-- Inserção manual de código com busca por **SKU ou nome** - prioriza correspondência exata de SKU
-- **Múltiplas validades** por produto - cada validade gera uma linha separada no arquivo exportado
-- Data de validade **opcional** - suporta produtos sem validade
-- 💡 **Lanterna integrada** - botão para acender/apagar a lanterna do celular diretamente na tela da câmera; desliga automaticamente ao fechar a câmera
-- Edição e exclusão de lançamentos após registro
-- Card com **totais em tempo real**: quantidade de produtos distintos e total de unidades contadas
+- Identificação instantânea do produto pelo catálogo importado
+- **Reconhece o código dos produtos fracionados**, que traz o SKU embutido, sem precisar digitar[^fracionado]
+- Inserção manual com busca por **SKU ou nome**, priorizando o SKU exato
+- **Múltiplas validades** por produto: cada validade gera uma linha separada no arquivo exportado
+- Data de validade **opcional**, para produtos sem validade
+- 💡 **Lanterna integrada**: botão na tela da câmera para acender e apagar a lanterna do celular, que desliga sozinha ao fechar a câmera
+- Edição e exclusão de lançamentos depois do registro
+- Card com **totais em tempo real**: produtos distintos e total de unidades contadas
 - Botão flutuante de acesso rápido ao scanner
 
 ### 📂 Catálogo de Produtos
-- Importação via arquivo `.txt` com separador `|` - testado com **63.000+ produtos**
-- Importação assíncrona em lotes com barra de progresso - sem travamento da UI
-- **Importação incremental** - produtos já cadastrados são ignorados automaticamente
+- Importação por arquivo `.txt` com separador `|`, testada com **mais de 63.000 produtos**
+- Importação em lotes com barra de progresso, sem travar a tela[^lotes]
+- **Importação incremental**: produtos já cadastrados são ignorados
 - Cadastro manual com código de barras, nome, SKU, categoria e unidade
-- Busca em tempo real por nome, código de barras ou SKU (IndexedDB com índices)
+- Busca em tempo real por nome, código de barras ou SKU[^indices]
 
 ### 📄 Exportação
-Ao exportar, **dois arquivos `.txt` são gerados simultaneamente**:
+Ao exportar, **dois arquivos `.txt` são gerados ao mesmo tempo**.
 
-**`NOME_validade.txt`** - detalhamento completo, uma linha por lote de validade:
+**`NOME_validade.txt`** traz o detalhamento completo, com uma linha por lote de validade:
 
 | Coluna | Conteúdo | Exemplo |
 |---|---|---|
@@ -73,39 +75,39 @@ Ao exportar, **dois arquivos `.txt` são gerados simultaneamente**:
 572|7896051115090|LEITE CONDENSADO ITAMBE 1KG|04-04-27|60
 ```
 
-**`NOME.txt`** - formato coletor para importação no ERP, quantidades totais por produto:
+**`NOME.txt`** segue o formato de coletor para importação no ERP, com a quantidade total por produto:
 
 | Coluna | Conteúdo | Regra de formatação |
 |---|---|---|
-| 1 | Código de barras | 14 caracteres - espaços à direita se menor |
-| 2 | Quantidade total | 5 dígitos - zeros à esquerda · soma todas as validades do produto |
+| 1 | Código de barras | 14 caracteres, com espaços à direita se for menor |
+| 2 | Quantidade total | 5 dígitos, com zeros à esquerda. Soma todas as validades do produto |
 
 ```
 7896051115090 ;00108
 ```
 
-Integração com **Google Drive** via Web Share API nativa do Android - um toque para enviar direto para a pasta desejada.
+Os arquivos podem ser enviados ao **Google Drive** com um toque, pelo compartilhamento nativo do Android (Web Share API).
 
 ### 🕐 Histórico de Contagens
-- Registro automático das últimas **20 coletas exportadas** com nome, data/hora e quantidade de lançamentos
-- Recarregamento de qualquer coleta anterior diretamente na tela de trabalho
-- Confirmação obrigatória antes de substituir uma contagem em andamento - evita perda acidental de dados
+- Registro automático das últimas **20 coletas exportadas**, com nome, data e hora e quantidade de lançamentos
+- Recarregamento de qualquer coleta anterior na tela de trabalho
+- Confirmação obrigatória antes de substituir uma contagem em andamento, para evitar perda acidental de dados
 
 ---
 
 ## 🏗️ Arquitetura e Decisões Técnicas
 
-| Decisão | Justificativa |
+| Decisão | Por quê |
 |---|---|
-| **PWA sem framework** | Instalável como app nativo sem loja de aplicativos. Single-file HTML facilita distribuição, versionamento e deploy via GitHub Pages. |
-| **IndexedDB para catálogo** | localStorage tem limite de ~5 MB - insuficiente para catálogos com 60k+ produtos (~9,5 MB). IndexedDB suporta centenas de MB sem limitação prática. |
-| **localStorage para contagens** | Lançamentos ativos têm poucos registros. localStorage é síncrono e mais direto para dados pequenos e frequentemente atualizados. |
-| **Índices IDB para busca** | Com 60k+ produtos, cursor scan seria lento. Índices por `barcode`, `sku` e `name` permitem lookup O(log n) - busca instantânea independente do tamanho do catálogo. |
-| **Importação assíncrona em lotes** | Processar 60k registros de uma vez trava a UI. Lotes de 2.000 registros com `await new Promise(r => setTimeout(r, 0))` mantêm o browser responsivo e exibem progresso em tempo real. |
-| **Detecção de códigos fracionados** | Produtos com código impresso no padrão `2[SKU]0000XX` são identificados pelo fragmento do SKU sem necessidade de recadastro, com validação por múltiplos critérios para evitar falsos positivos. |
-| **html5-qrcode** | Biblioteca madura para leitura de códigos via câmera no browser. Suporta os principais formatos de código de barras usados no varejo. |
-| **Web Share API** | Permite compartilhar arquivos gerados diretamente para o Google Drive sem intermediários - menos cliques para o usuário final. |
-| **Service Worker** | Cache offline para funcionamento sem internet após instalação. Atualização automática de versão sem necessidade de reinstalar. |
+| **PWA sem framework, em um único arquivo** | Instala como aplicativo direto do navegador, sem loja de aplicativos, e é publicado pelo GitHub Pages. |
+| **Catálogo no IndexedDB** | Um catálogo com mais de 60 mil produtos não cabe no armazenamento simples do navegador.[^indexeddb] |
+| **Contagem em andamento no localStorage** | São poucos registros, atualizados a todo momento. O armazenamento simples é mais direto para isso. |
+| **Busca por índices** | Encontra o produto na hora, qualquer que seja o tamanho do catálogo.[^indices] |
+| **Importação em lotes** | Carrega o catálogo sem travar a tela e mostra o progresso.[^lotes] |
+| **Detecção de códigos fracionados** | Identifica o produto fracionado pelo código impresso, sem precisar recadastrar.[^fracionado] |
+| **html5-qrcode** | Biblioteca madura para ler códigos pela câmera no navegador, com os principais formatos usados no varejo. |
+| **Web Share API** | Envia os arquivos gerados direto para o Google Drive, com menos toques para o usuário. |
+| **Service Worker** | O app funciona sem internet depois de instalado e se atualiza sozinho, sem reinstalar. |
 
 ---
 
@@ -160,3 +162,15 @@ Desenvolvido por **Heberth Augusto**
 ---
 
 *Projeto desenvolvido utilizando a **Claude IA** como assistente de desenvolvimento.*
+
+---
+
+## 📝 Notas
+
+[^fracionado]: **Códigos fracionados.** São códigos de 13 dígitos que começam com 2 e seguem o padrão `2[SKU]0000XX`, com o SKU embutido. Quando o código lido não está no catálogo e segue esse padrão, o app extrai o trecho do SKU e procura o produto por ele. O formato é conferido por mais de um critério (tamanho, primeiro dígito e posição dos zeros), para evitar falsos positivos.
+
+[^lotes]: **Importação em lotes.** Processar 60 mil registros de uma vez travaria a tela. O catálogo é gravado em lotes de 2.000 registros, com uma pausa entre eles (`await new Promise(r => setTimeout(r, 0))`) que devolve o controle ao navegador. Assim a tela continua respondendo e a barra de progresso é atualizada.
+
+[^indices]: **Índices do IndexedDB.** O catálogo tem índices por `barcode`, `sku` e `name`. Sem eles, cada busca percorreria os registros um a um (cursor scan). Com eles a busca é O(log n), praticamente instantânea com 60 mil produtos.
+
+[^indexeddb]: **IndexedDB x localStorage.** O localStorage tem limite de cerca de 5 MB, e o catálogo ocupa cerca de 9,5 MB. O IndexedDB suporta centenas de MB.
